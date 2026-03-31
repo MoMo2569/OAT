@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday 🎂</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&amp;family=Kanit:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body { font-family: 'Mitr', sans-serif; }
+    .app-wrapper { height: 100%; width: 100%; overflow: auto; }
+
+    /* Floating hearts background */
+    .hearts-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+    .floating-heart { position: absolute; bottom: -50px; animation: floatUp linear infinite; opacity: 0.15; font-size: 20px; }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.15; }
+      90% { opacity: 0.1; }
+      100% { transform: translateY(-110%) rotate(360deg); opacity: 0; }
+    }
+
+    /* Page transitions */
+    .page { display: none; position: relative; z-index: 1; min-height: 100%; width: 100%; }
+    .page.active { display: flex; flex-direction: column; }
+
+    /* Gradient backgrounds */
+    .bg-birthday { background: linear-gradient(135deg, #1a0533 0%, #3d0d6b 40%, #6b1a8a 70%, #a855f7 100%); }
+    .bg-game { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%); }
+    .bg-wishes { background: linear-gradient(135deg, #1a0533 0%, #7c2d6e 50%, #ec4899 100%); }
+    .bg-love { background: linear-gradient(135deg, #0f0a1e 0%, #3b0764 50%, #be185d 100%); }
+
+    /* Card styles */
+    .glass-card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+    }
+
+    /* Stars */
+    .star { position: absolute; width: 4px; height: 4px; background: white; border-radius: 50%; animation: twinkle 2s infinite alternate; }
+    @keyframes twinkle { 0% { opacity: 0.2; transform: scale(1); } 100% { opacity: 1; transform: scale(1.5); } }
+
+    /* Cake candle flame */
+    @keyframes flicker {
+      0%, 100% { transform: scaleX(1) scaleY(1) rotate(-2deg); }
+      33% { transform: scaleX(0.8) scaleY(1.1) rotate(2deg); }
+      66% { transform: scaleX(1.1) scaleY(0.9) rotate(-1deg); }
+    }
+    .flame { animation: flicker 0.4s ease-in-out infinite; transform-origin: bottom center; }
+
+    /* Bounce */
+    @keyframes bounce-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .bounce-gentle { animation: bounce-gentle 2s ease-in-out infinite; }
+
+    /* Pulse */
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(236, 72, 153, 0.8), 0 0 60px rgba(168, 85, 247, 0.4); }
+    }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      animation: confettiFall linear forwards;
+      z-index: 100;
+      pointer-events: none;
+    }
+    @keyframes confettiFall {
+      0% { top: -10px; opacity: 1; transform: rotate(0deg) translateX(0); }
+      100% { top: 110%; opacity: 0; transform: rotate(720deg) translateX(100px); }
+    }
+
+    /* Envelope */
+    .envelope-container { cursor: pointer; transition: transform 0.3s; }
+    .envelope-container:hover { transform: scale(1.05) rotate(-2deg); }
+    .envelope-flap { transition: transform 0.6s ease; transform-origin: top center; }
+    .envelope-open .envelope-flap { transform: rotateX(180deg); }
+    
+    /* Wish card reveal */
+    .wish-card { transition: all 0.5s ease; transform: scale(0); opacity: 0; max-height: 0; }
+    .wish-card.revealed { transform: scale(1); opacity: 1; max-height: 500px; }
+    
+    /* Game button */
+    .game-btn {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      border: none;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-family: 'Mitr', sans-serif;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+    }
+    .game-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124, 58, 237, 0.6); }
+    .game-btn:active { transform: translateY(0); }
+    .game-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Nav dots */
+    .nav-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.3s; }
+    .nav-dot.active { background: white; transform: scale(1.3); }
+
+    /* Memory game cards */
+    .memory-card {
+      width: 70px; height: 70px;
+      perspective: 600px;
+      cursor: pointer;
+    }
+    .memory-inner {
+      width: 100%; height: 100%;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .memory-card.flipped .memory-inner { transform: rotateY(180deg); }
+    .memory-front, .memory-back {
+      position: absolute;
+      width: 100%; height: 100%;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .memory-front {
+      background: linear-gradient(135deg, #4c1d95, #7c3aed);
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .memory-back {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border: 2px solid rgba(255,255,255,0.15);
+      transform: rotateY(180deg);
+    }
+    .memory-card.matched .memory-front { background: linear-gradient(135deg, #065f46, #059669); }
+    .memory-card.matched .memory-back { background: linear-gradient(135deg, #065f46, #059669); }
+
+    /* Heart shoot game */
+    .shoot-heart {
+      position: absolute;
+      cursor: pointer;
+      user-select: none;
+      font-size: 32px;
+      animation: floatHeart linear forwards;
+      transition: transform 0.1s;
+    }
+    .shoot-heart:hover { transform: scale(1.2); }
+    @keyframes floatHeart {
+      0% { transform: translateY(100%) translateX(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-120%) translateX(0) scale(1); opacity: 0.3; }
+    }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { animation: spin 0.8s linear infinite; }
+
+    /* Heart love game */
+    .love-heart {
+      display: inline-block;
+      cursor: pointer;
+      transition: transform 0.2s;
+      font-size: 40px;
+      user-select: none;
+    }
+    .love-heart:hover { transform: scale(1.3); }
+    .love-heart.clicked { animation: heartPop 0.3s ease; }
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.5); }
+      100% { transform: scale(1); }
+    }
+
+    /* Progress bar */
+    .progress-bar { height: 8px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #ec4899); border-radius: 99px; transition: width 0.3s ease; }
+
+    /* Shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    .shimmer-text {
+      background: linear-gradient(90deg, #f9a8d4, #fbbf24, #f9a8d4, #c084fc, #f9a8d4);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+
+    /* Big heart beat */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.15); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.15); }
+      70% { transform: scale(1); }
+    }
+    .heartbeat { animation: heartbeat 1.4s ease infinite; }
+
+    /* Fade in up */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+    .delay-1 { animation-delay: 0.2s; opacity: 0; }
+    .delay-2 { animation-delay: 0.4s; opacity: 0; }
+    .delay-3 { animation-delay: 0.6s; opacity: 0; }
+    .delay-4 { animation-delay: 0.8s; opacity: 0; }
+
+    /* Scroll hint */
+    @keyframes scrollHint {
+      0%, 100% { transform: translateY(0); opacity: 0.6; }
+      50% { transform: translateY(6px); opacity: 1; }
+    }
+    .scroll-hint { animation: scrollHint 1.5s ease infinite; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="app-wrapper bg-birthday" id="appWrapper">
+   <!-- Floating hearts background -->
+   <div class="hearts-bg" id="heartsBg"></div><!-- Stars background -->
+   <div class="hearts-bg" id="starsBg"></div><!-- ===== PAGE 0: INTRO ===== -->
+   <div class="page active bg-birthday" id="page-intro">
+    <div class="flex flex-col items-center justify-center min-h-full px-6 py-12 text-center relative">
+     <!-- Stars -->
+     <div id="introStars"></div>
+     <div class="fade-in-up">
+      <!-- Cake SVG -->
+      <div class="bounce-gentle mb-6">
+       <svg width="120" height="120" viewbox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <!-- Plate --> <ellipse cx="60" cy="98" rx="52" ry="8" fill="rgba(255,255,255,0.15)" /> <!-- Bottom tier --> <rect x="15" y="68" width="90" height="30" rx="8" fill="#ec4899" /> <rect x="15" y="68" width="90" height="8" rx="4" fill="#f472b6" /> <!-- Top tier --> <rect x="28" y="44" width="64" height="26" rx="7" fill="#a855f7" /> <rect x="28" y="44" width="64" height="7" rx="3.5" fill="#c084fc" /> <!-- Decorations bottom --> <circle cx="32" cy="82" r="5" fill="#fbbf24" /> <circle cx="50" cy="82" r="5" fill="#34d399" /> <circle cx="68" cy="82" r="5" fill="#fbbf24" /> <circle cx="86" cy="82" r="5" fill="#34d399" /> <!-- Decorations top --> <circle cx="43" cy="56" r="4" fill="#fbbf24" /> <circle cx="60" cy="56" r="4" fill="#f472b6" /> <circle cx="77" cy="56" r="4" fill="#fbbf24" /> <!-- Candles --> <rect x="42" y="30" width="6" height="16" rx="3" fill="#fbbf24" /> <rect x="57" y="26" width="6" height="20" rx="3" fill="#ec4899" /> <rect x="72" y="30" width="6" height="16" rx="3" fill="#a855f7" /> <!-- Flames --> <ellipse cx="45" cy="28" rx="4" ry="6" fill="#fef08a" class="flame" /> <ellipse cx="60" cy="23" rx="4" ry="7" fill="#fef08a" class="flame" style="animation-delay:0.15s" /> <ellipse cx="75" cy="28" rx="4" ry="6" fill="#fef08a" class="flame" style="animation-delay:0.3s" /> <!-- Stars decoration --> <text x="8" y="40" font-size="16" fill="#fbbf24">
+         ✦
+        </text> <text x="96" y="45" font-size="14" fill="#f472b6">
+         ✦
+        </text> <text x="50" y="14" font-size="12" fill="#c084fc">
+         ✦
+        </text>
+       </svg>
+      </div>
+     </div>
+     <div class="fade-in-up delay-1">
+      <p class="text-pink-300 text-lg font-medium tracking-widest uppercase mb-2">✨ Happy Birthday ✨</p>
+      <h1 class="text-white font-bold mb-1" style="font-family:'Kanit',sans-serif; font-size: clamp(2.5rem, 8vw, 4rem); line-height:1.1;" id="mainTitle">ให้ฉัน</h1>
+      <h2 class="shimmer-text font-bold mb-6" style="font-family:'Kanit',sans-serif; font-size: clamp(1.8rem, 6vw, 3rem);" id="mainSubtitle">26 มิถุนายน 🎂</h2>
+     </div>
+     <div class="fade-in-up delay-2 glass-card px-6 py-4 mb-8 max-w-sm mx-auto">
+      <p class="text-pink-100 text-base leading-relaxed" id="mainDesc">วันพิเศษของคนพิเศษ 💕<br>
+        มีเกมสนุกๆ รอคุณอยู่นะ~</p>
+     </div>
+     <div class="fade-in-up delay-3">
+      <button class="game-btn pulse-glow text-lg font-semibold px-10 py-4" onclick="goToPage('page-games')"> 🎮 เริ่มเลย! </button>
+     </div>
+     <div class="fade-in-up delay-4 mt-8 text-pink-300 text-sm">
+      <div class="scroll-hint">
+       ▼ เลื่อนลงเพื่อดูเพิ่มเติม
+      </div>
+     </div>
+    </div>
+   </div><!-- ===== PAGE 1: GAMES HUB ===== -->
+   <div class="page bg-game" id="page-games">
+    <div class="px-4 py-8 max-w-lg mx-auto w-full">
+     <div class="text-center mb-6">
+      <button onclick="goToPage('page-intro')" class="text-purple-300 text-sm mb-4 flex items-center gap-1 mx-auto hover:text-white transition-colors"> <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> กลับ </button>
+      <h2 class="text-white font-bold text-2xl" style="font-family:'Kanit',sans-serif;">🎮 มินิเกมวันเกิด</h2>
+      <p class="text-purple-300 text-sm mt-1">เล่นครบ 3 เกมแล้วรับคำอวยพร!</p>
+     </div><!-- Progress -->
+     <div class="glass-card p-4 mb-6">
+      <div class="flex justify-between text-white text-sm mb-2">
+       <span>ความคืบหน้า</span> <span id="gamesProgress">0/3 เกม</span>
+      </div>
+      <div class="progress-bar">
+       <div class="progress-fill" id="gamesProgressBar" style="width:0%"></div>
+      </div>
+     </div><!-- Game cards -->
+     <div class="flex flex-col gap-4">
+      <!-- Game 1: Memory -->
+      <div class="glass-card p-5 cursor-pointer hover:scale-[1.02] transition-transform" onclick="startGame(1)">
+       <div class="flex items-center gap-4">
+        <div class="text-4xl">
+         🧠
+        </div>
+        <div class="flex-1">
+         <h3 class="text-white font-semibold text-lg">เกม 1: จับคู่ความทรงจำ</h3>
+         <p class="text-purple-300 text-sm">จับคู่ emoji วันเกิดให้ครบ!</p>
+        </div>
+        <div id="game1-status" class="text-2xl">
+         🔒
+        </div>
+       </div>
+      </div><!-- Game 2: Heart Shooting -->
+      <div class="glass-card p-5 cursor-pointer hover:scale-[1.02] transition-transform" onclick="startGame(2)">
+       <div class="flex items-center gap-4">
+        <div class="text-4xl">
+         🎯
+        </div>
+        <div class="flex-1">
+         <h3 class="text-white font-semibold text-lg">เกม 2: ยิงหัวใจ</h3>
+         <p class="text-purple-300 text-sm">ยิงหัวใจให้ได้ 12 ครั้ง!</p>
+        </div>
+        <div id="game2-status" class="text-2xl">
+         🔒
+        </div>
+       </div>
+      </div><!-- Game 3: Birthday Quiz -->
+      <div class="glass-card p-5 cursor-pointer hover:scale-[1.02] transition-transform" onclick="startGame(3)">
+       <div class="flex items-center gap-4">
+        <div class="text-4xl">
+         ❓
+        </div>
+        <div class="flex-1">
+         <h3 class="text-white font-semibold text-lg">เกม 3: ทายวันเกิด</h3>
+         <p class="text-purple-300 text-sm">ตอบคำถามเกี่ยวกับ 26 มิ.ย.!</p>
+        </div>
+        <div id="game3-status" class="text-2xl">
+         🔒
+        </div>
+       </div>
+      </div>
+     </div><!-- Next button (after all games done) -->
+     <div class="mt-6 text-center" id="toWishesBtn" style="display:none;">
+      <button class="game-btn pulse-glow text-lg font-semibold px-10 py-4" onclick="goToPage('page-wishes')"> 💌 รับคำอวยพร! </button>
+     </div>
+    </div>
+   </div><!-- ===== PAGE: GAME 1 - MEMORY ===== -->
+   <div class="page bg-game" id="page-game1">
+    <div class="px-4 py-8 max-w-lg mx-auto w-full">
+     <div class="text-center mb-4">
+      <button onclick="goToPage('page-games')" class="text-purple-300 text-sm mb-3 flex items-center gap-1 mx-auto hover:text-white transition-colors"> <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> กลับ </button>
+      <h2 class="text-white font-bold text-xl" style="font-family:'Kanit',sans-serif;">🧠 จับคู่ความทรงจำ</h2>
+      <div class="flex justify-center gap-6 mt-2">
+       <span class="text-purple-300 text-sm">คู่: <span id="matchCount" class="text-white font-bold">0</span>/6</span> <span class="text-purple-300 text-sm">การพลิก: <span id="flipCount" class="text-white font-bold">0</span></span>
+      </div>
+     </div>
+     <div class="grid grid-cols-4 gap-2 mx-auto" style="max-width:320px;" id="memoryBoard"></div>
+     <div class="text-center mt-4">
+      <button class="game-btn text-sm px-6 py-2" onclick="initMemoryGame()">🔄 เล่นใหม่</button>
+     </div>
+     <div id="memoryWin" class="text-center mt-4 hidden">
+      <div class="glass-card p-4">
+       <p class="text-yellow-300 font-bold text-lg">🎉 เก่งมากเลย!</p>
+       <p class="text-white text-sm mt-1">จับคู่ครบแล้ว!</p><button class="game-btn mt-3 px-6 py-2 text-sm" onclick="completeGame(1)">✅ รับแต้ม!</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- ===== PAGE: GAME 2 - HEART SHOOTING ===== -->
+   <div class="page bg-game" id="page-game2">
+    <div class="px-4 py-6 max-w-lg mx-auto w-full">
+     <div class="text-center mb-3">
+      <button onclick="goToPage('page-games')" class="text-purple-300 text-sm mb-2 flex items-center gap-1 mx-auto hover:text-white transition-colors"> <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> กลับ </button>
+      <h2 class="text-white font-bold text-xl" style="font-family:'Kanit',sans-serif;">🎯 ยิงหัวใจ</h2>
+      <div class="flex justify-center gap-6 mt-1">
+       <span class="text-purple-300 text-sm">ได้แล้ว: <span id="heartShootScore" class="text-white font-bold">0</span>/12</span> <span class="text-purple-300 text-sm">เวลา: <span id="shootTimer" class="text-white font-bold">30</span>s</span>
+      </div>
+     </div>
+     <div class="progress-bar mb-3">
+      <div class="progress-fill" id="shootProgress" style="width:100%"></div>
+     </div>
+     <div id="shootArea" class="rounded-2xl overflow-hidden p-6 relative" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); height: 300px;">
+      <div id="shootStart" class="flex flex-col items-center justify-center gap-4 h-full">
+       <p class="text-6xl">🎯</p>
+       <p class="text-white text-center text-sm">ยิงหัวใจที่เด้งขึ้นมา!</p><button class="game-btn text-lg px-8 py-3" onclick="startHeartShootGame()">เริ่มเกม!</button>
+      </div>
+     </div>
+     <div id="shootWin" class="text-center mt-4 hidden">
+      <div class="glass-card p-4">
+       <p class="text-yellow-300 font-bold text-lg">🎉 สุดยอด!</p>
+       <p class="text-white text-sm mt-1">ยิงได้ครบแล้ว!</p><button class="game-btn mt-3 px-6 py-2 text-sm" onclick="completeGame(2)">✅ รับแต้ม!</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- ===== PAGE: GAME 3 - QUIZ ===== -->
+   <div class="page bg-game" id="page-game3">
+    <div class="px-4 py-8 max-w-lg mx-auto w-full">
+     <div class="text-center mb-5">
+      <button onclick="goToPage('page-games')" class="text-purple-300 text-sm mb-3 flex items-center gap-1 mx-auto hover:text-white transition-colors"> <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> กลับ </button>
+      <h2 class="text-white font-bold text-xl" style="font-family:'Kanit',sans-serif;">❓ ทายวันเกิด</h2>
+      <p class="text-purple-300 text-sm mt-1">ข้อ <span id="quizCurrent">1</span>/5</p>
+      <div class="progress-bar mt-2">
+       <div class="progress-fill" id="quizProgress" style="width:20%"></div>
+      </div>
+     </div>
+     <div id="quizContainer" class="glass-card p-6">
+      <p class="text-white font-medium text-lg mb-5 text-center" id="quizQuestion">...กำลังโหลด...</p>
+      <div class="flex flex-col gap-3" id="quizOptions"></div>
+      <div id="quizFeedback" class="mt-4 text-center text-lg font-bold hidden"></div>
+     </div>
+     <div class="text-center mt-4">
+      <p class="text-purple-300 text-sm">คะแนน: <span id="quizScore" class="text-yellow-300 font-bold">0</span>/5</p>
+     </div>
+     <div id="quizWin" class="text-center mt-4 hidden">
+      <div class="glass-card p-4">
+       <p class="text-yellow-300 font-bold text-lg" id="quizResult">🎉 เก่งมาก!</p><button class="game-btn mt-3 px-6 py-2 text-sm" onclick="completeGame(3)">✅ รับแต้ม!</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- ===== PAGE 2: WISHES ===== -->
+   <div class="page bg-wishes" id="page-wishes">
+    <div class="px-4 py-8 max-w-lg mx-auto w-full">
+     <div class="text-center mb-6">
+      <button onclick="goToPage('page-games')" class="text-pink-300 text-sm mb-4 flex items-center gap-1 mx-auto hover:text-white transition-colors"> <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> กลับ </button>
+      <h2 class="text-white font-bold text-2xl mb-1" style="font-family:'Kanit',sans-serif;">💌 คำอวยพรพิเศษ</h2>
+      <p class="text-pink-200 text-sm">กดเปิดซองเพื่อรับคำอวยพร!</p>
+     </div><!-- Envelopes -->
+     <div class="flex flex-col gap-5" id="envelopesContainer">
+      <!-- Envelope 1 -->
+      <div onclick="openEnvelope(1)" class="envelope-container" id="envelope-1">
+       <div class="glass-card p-5">
+        <div class="flex items-center gap-4">
+         <div class="text-5xl" id="env1-icon">
+          💌
+         </div>
+         <div class="flex-1">
+          <h3 class="text-white font-semibold">ซองที่ 1 ✨</h3>
+          <p class="text-pink-300 text-sm">กดเพื่อเปิด</p>
+         </div>
+         <div id="env1-arrow" class="text-pink-300">
+          <i data-lucide="chevron-down" style="width:20px;height:20px;"></i>
+         </div>
+        </div>
+        <div class="wish-card mt-4" id="wish-1">
+         <div class="border-t border-pink-400/30 pt-4">
+          <p class="text-pink-100 leading-relaxed text-sm" id="wish-text-1">🌸 สุขสันต์วันเกิดนะแฟน แก่ขึ้นอีกปีแล้ว ห้ามดื้อ ห้ามซน อย่าหาว่าเค้าเป็นหมาบ่ย ไม่ใช่หมาเดี๋ยวจับตี มีความสุขมากๆน้าคนเก่ง 💖</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Envelope 2 -->
+      <div onclick="openEnvelope(2)" class="envelope-container" id="envelope-2">
+       <div class="glass-card p-5">
+        <div class="flex items-center gap-4">
+         <div class="text-5xl" id="env2-icon">
+          🎁
+         </div>
+         <div class="flex-1">
+          <h3 class="text-white font-semibold">ซองที่ 2 🌟</h3>
+          <p class="text-pink-300 text-sm">กดเพื่อเปิด</p>
+         </div>
+         <div id="env2-arrow" class="text-pink-300">
+          <i data-lucide="chevron-down" style="width:20px;height:20px;"></i>
+         </div>
+        </div>
+        <div class="wish-card mt-4" id="wish-2">
+         <div class="border-t border-pink-400/30 pt-4">
+          <p class="text-pink-100 leading-relaxed text-sm">🌙 ขอให้ทุกความฝันของคุณเป็นจริง ทุกก้าวที่เดินไปขอให้มีโชค และมีฉันอยู่ข้างๆ เสมอนะ ไม่ว่าจะเกิดอะไรขึ้น 🌹</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Envelope 3 -->
+      <div onclick="openEnvelope(3)" class="envelope-container" id="envelope-3">
+       <div class="glass-card p-5">
+        <div class="flex items-center gap-4">
+         <div class="text-5xl" id="env3-icon">
+          💝
+         </div>
+         <div class="flex-1">
+          <h3 class="text-white font-semibold">ซองที่ 3 💫</h3>
+          <p class="text-pink-300 text-sm">กดเพื่อเปิด</p>
+         </div>
+         <div id="env3-arrow" class="text-pink-300">
+          <i data-lucide="chevron-down" style="width:20px;height:20px;"></i>
+         </div>
+        </div>
+        <div class="wish-card mt-4" id="wish-3">
+         <div class="border-t border-pink-400/30 pt-4">
+          <p class="text-pink-100 leading-relaxed text-sm" id="wish-text-3">💕 ขอบคุณที่เกิดมาในวันที่ 26 มิถุนายน เพราะถ้าไม่มีวันนั้น ฉันคงไม่ได้รู้จักคนที่ดีที่สุดในชีวิต รักนะ~ 🥰</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="text-center mt-8">
+      <button class="game-btn pulse-glow text-lg font-semibold px-10 py-4" onclick="goToPage('page-love')"> 💗 ต่อไป → </button>
+     </div>
+    </div>
+   </div><!-- ===== PAGE 3: LOVE GAME ===== -->
+   <div class="page bg-love" id="page-love">
+    <div class="px-4 py-8 max-w-lg mx-auto w-full text-center">
+     <div class="mb-5">
+      <button onclick="goToPage('page-wishes')" class="text-pink-300 text-sm mb-4 flex items-center gap-1 mx-auto hover:text-white transition-colors"> <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> กลับ </button>
+      <h2 class="text-white font-bold text-2xl mb-1" style="font-family:'Kanit',sans-serif;">💗 เกมบอกรัก</h2>
+      <p class="text-pink-300 text-sm" id="loveGameDesc">กดหัวใจให้ครบ 26 ครั้ง เพื่อรับข้อความพิเศษ!</p>
+     </div><!-- Heart count display -->
+     <div class="glass-card p-4 mb-6 inline-block">
+      <p class="text-pink-200 text-sm mb-1">กดแล้ว</p>
+      <p class="text-white font-bold text-5xl" style="font-family:'Kanit',sans-serif;" id="heartClickCount">0</p>
+      <p class="text-pink-300 text-sm">/ 26 ครั้ง</p>
+     </div><!-- Progress bar -->
+     <div class="progress-bar mb-8 max-w-xs mx-auto">
+      <div class="progress-fill" id="loveProgress" style="width:0%"></div>
+     </div><!-- Hearts grid -->
+     <div id="heartsGrid" class="flex flex-wrap justify-center gap-3 mb-6 max-w-xs mx-auto">
+      <!-- Hearts generated by JS -->
+     </div><!-- Message reveal -->
+     <div id="loveMessage" class="hidden">
+      <div class="glass-card p-6 mt-4">
+       <div class="heartbeat text-6xl mb-4">
+        ❤️
+       </div>
+       <h3 class="shimmer-text font-bold text-2xl mb-3" style="font-family:'Kanit',sans-serif;">ฉันรักเธอ!</h3>
+       <p class="text-pink-100 leading-relaxed mb-2" id="loveMsgMain">ขอให้วันเกิดของเธอเต็มไปด้วยความสุข ความรัก และทุกสิ่งที่เธอปรารถนา 💕</p>
+       <p class="text-pink-300 text-sm" id="loveMsgSub">เกิดมาเจอกัน เป็นโชคดีที่สุดในชีวิตฉัน 🌹</p>
+       <div class="mt-5 flex justify-center gap-2 flex-wrap">
+        <span class="text-2xl" style="animation-delay:0s">🌹</span> <span class="text-2xl" style="animation-delay:0.1s">💖</span> <span class="text-2xl" style="animation-delay:0.2s">🌸</span> <span class="text-2xl" style="animation-delay:0.3s">✨</span> <span class="text-2xl" style="animation-delay:0.4s">💕</span> <span class="text-2xl" style="animation-delay:0.5s">🌹</span>
+       </div><!-- Restart --> <button class="game-btn mt-5 text-sm px-6 py-2" onclick="resetLoveGame()">🔄 เล่นอีกครั้ง</button>
+      </div>
+     </div><!-- Confetti trigger message -->
+     <p class="text-pink-400 text-xs mt-4" id="loveHint">💡 กดหัวใจสีต่างๆ เพื่อบอกรัก~</p>
+    </div>
+   </div>
+  </div><!-- end app-wrapper -->
+  <script>
+// ===================== STATE =====================
+const gamesCompleted = { 1: false, 2: false, 3: false };
+let loveClickCount = 0;
+const LOVE_TARGET = 26;
+
+// Config defaults
+const defaultConfig = {
+  boyfriend_name: "ที่รัก",
+  sender_name: "คนที่รักเธอ",
+  wish_message: "รักเธอมากที่สุดในโลก",
+  background_color: "#3d0d6b",
+  accent_color: "#ec4899",
+  text_color: "#ffffff",
+  card_color: "#1e1b4b",
+  button_color: "#7c3aed"
+};
+
+// ===================== SDK INIT =====================
+window.elementSdk && window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    const bfName = config.boyfriend_name || defaultConfig.boyfriend_name;
+    const senderName = config.sender_name || defaultConfig.sender_name;
+    const wishMsg = config.wish_message || defaultConfig.wish_message;
+
+    const mainTitle = document.getElementById('mainTitle');
+    if (mainTitle) mainTitle.textContent = `เพื่อ ${bfName}`;
+
+    const mainDesc = document.getElementById('mainDesc');
+    if (mainDesc) mainDesc.innerHTML = `วันพิเศษของคนพิเศษ 💕<br/>จาก${senderName} ด้วยรัก~`;
+
+    const wishText1 = document.getElementById('wish-text-1');
+    if (wishText1) wishText1.textContent = `🌸 ${wishMsg} แก่ขึ้นอีกปีแล้ว ห้ามดื้อ ห้ามซน อย่าหาว่าเค้าเป็นหมาบ่ย ไม่ใช่หมาเดี๋ยวจับตี มีความสุขมากๆนะคนเก่ง 💖`;
+
+    const wishText3 = document.getElementById('wish-text-3');
+    if (wishText3) wishText3.textContent = `💕 ขอบคุณที่เกิดมาในวันที่ 26 มิถุนายน เพราะถ้าไม่มีวันนั้น ฉันคงไม่ได้รู้จัก ${bfName} คนที่ดีที่สุดในชีวิต รักนะ~ 🥰`;
+
+    const loveMsgMain = document.getElementById('loveMsgMain');
+    if (loveMsgMain) loveMsgMain.textContent = `${wishMsg} 💕 ขอให้ ${bfName} มีความสุขมากๆ นะ`;
+
+    const loveMsgSub = document.getElementById('loveMsgSub');
+    if (loveMsgSub) loveMsgSub.textContent = `จาก${senderName} ด้วยรัก 🌹`;
+  },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      {
+        get: () => config.background_color || defaultConfig.background_color,
+        set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+      },
+      {
+        get: () => config.accent_color || defaultConfig.accent_color,
+        set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+      },
+      {
+        get: () => config.text_color || defaultConfig.text_color,
+        set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+      },
+      {
+        get: () => config.card_color || defaultConfig.card_color,
+        set: (v) => { config.card_color = v; window.elementSdk.setConfig({ card_color: v }); }
+      },
+      {
+        get: () => config.button_color || defaultConfig.button_color,
+        set: (v) => { config.button_color = v; window.elementSdk.setConfig({ button_color: v }); }
+      }
+    ],
+    borderables: [],
+    fontEditable: undefined,
+    fontSizeable: undefined
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ["boyfriend_name", config.boyfriend_name || defaultConfig.boyfriend_name],
+    ["sender_name", config.sender_name || defaultConfig.sender_name],
+    ["wish_message", config.wish_message || defaultConfig.wish_message]
+  ])
+});
+
+// ===================== PAGE NAVIGATION =====================
+function goToPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(pageId);
+  if (target) {
+    target.classList.add('active');
+    target.scrollTop = 0;
+    document.getElementById('appWrapper').scrollTop = 0;
+    lucide.createIcons();
+    if (pageId === 'page-game1') initMemoryGame();
+    if (pageId === 'page-game2') initHeartShootGame();
+    if (pageId === 'page-game3') initQuiz();
+    if (pageId === 'page-love') initLoveGame();
+  }
+}
+
+// ===================== FLOATING HEARTS BG =====================
+function createFloatingHearts() {
+  const container = document.getElementById('heartsBg');
+  const hearts = ['❤️','💕','💖','💗','🌸','✨','🌟','💫'];
+  for (let i = 0; i < 12; i++) {
+    const h = document.createElement('div');
+    h.classList.add('floating-heart');
+    h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.animationDuration = (8 + Math.random() * 12) + 's';
+    h.style.animationDelay = (Math.random() * 15) + 's';
+    h.style.fontSize = (14 + Math.random() * 16) + 'px';
+    container.appendChild(h);
+  }
+}
+createFloatingHearts();
+
+// ===================== CONFETTI =====================
+function spawnConfetti() {
+  const colors = ['#ec4899','#a855f7','#fbbf24','#34d399','#f472b6','#c084fc','#fef08a'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div');
+    c.classList.add('confetti-piece');
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = (6 + Math.random() * 8) + 'px';
+    c.style.height = (6 + Math.random() * 8) + 'px';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.animationDelay = (Math.random() * 1) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+// ===================== GAMES PROGRESS =====================
+function updateGamesProgress() {
+  const done = Object.values(gamesCompleted).filter(Boolean).length;
+  document.getElementById('gamesProgress').textContent = `${done}/3 เกม`;
+  document.getElementById('gamesProgressBar').style.width = (done / 3 * 100) + '%';
+  if (done === 3) {
+    document.getElementById('toWishesBtn').style.display = 'block';
+  }
+  [1,2,3].forEach(i => {
+    const el = document.getElementById(`game${i}-status`);
+    if (el) el.textContent = gamesCompleted[i] ? '✅' : '🔒';
+  });
+}
+
+function startGame(n) {
+  goToPage(`page-game${n}`);
+}
+
+function completeGame(n) {
+  gamesCompleted[n] = true;
+  updateGamesProgress();
+  spawnConfetti();
+  goToPage('page-games');
+}
+
+// ===================== MEMORY GAME =====================
+const memoryEmojis = ['🎂','🎈','🎁','🌹','💖','✨'];
+let memoryCards = [], flippedCards = [], matchedPairs = 0, isChecking = false;
+let memFlips = 0;
+
+function initMemoryGame() {
+  matchedPairs = 0; flippedCards = []; memFlips = 0; isChecking = false;
+  document.getElementById('matchCount').textContent = '0';
+  document.getElementById('flipCount').textContent = '0';
+  document.getElementById('memoryWin').classList.add('hidden');
+
+  memoryCards = [...memoryEmojis, ...memoryEmojis].sort(() => Math.random() - 0.5);
+  const board = document.getElementById('memoryBoard');
+  board.innerHTML = '';
+  memoryCards.forEach((emoji, i) => {
+    const card = document.createElement('div');
+    card.className = 'memory-card';
+    card.dataset.index = i;
+    card.dataset.emoji = emoji;
+    card.innerHTML = `<div class="memory-inner">
+      <div class="memory-front"><span style="font-size:28px">❓</span></div>
+      <div class="memory-back"><span style="font-size:28px">${emoji}</span></div>
+    </div>`;
+    card.addEventListener('click', () => flipMemoryCard(card));
+    board.appendChild(card);
+  });
+}
+
+function flipMemoryCard(card) {
+  if (isChecking || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  if (flippedCards.length >= 2) return;
+  card.classList.add('flipped');
+  flippedCards.push(card);
+  memFlips++;
+  document.getElementById('flipCount').textContent = memFlips;
+  if (flippedCards.length === 2) {
+    isChecking = true;
+    setTimeout(checkMemoryMatch, 900);
+  }
+}
+
+function checkMemoryMatch() {
+  const [a, b] = flippedCards;
+  if (a.dataset.emoji === b.dataset.emoji) {
+    a.classList.add('matched'); b.classList.add('matched');
+    matchedPairs++;
+    document.getElementById('matchCount').textContent = matchedPairs;
+    if (matchedPairs === 6) {
+      document.getElementById('memoryWin').classList.remove('hidden');
+    }
+  } else {
+    a.classList.remove('flipped'); b.classList.remove('flipped');
+  }
+  flippedCards = []; isChecking = false;
+}
+
+// ===================== HEART SHOOTING GAME =====================
+let heartShootScore = 0, shootTimerVal = 30, shootInterval = null, shootSpawn = null;
+let shootRunning = false;
+
+function initHeartShootGame() {
+  heartShootScore = 0;
+  shootTimerVal = 30;
+  shootRunning = false;
+  document.getElementById('heartShootScore').textContent = '0';
+  document.getElementById('shootTimer').textContent = '30';
+  document.getElementById('shootProgress').style.width = '100%';
+  document.getElementById('shootStart').style.display = 'flex';
+  document.getElementById('shootWin').classList.add('hidden');
+  document.getElementById('shootArea').innerHTML = '<div id="shootStart" class="flex flex-col items-center justify-center gap-4 h-full"><p class="text-6xl">🎯</p><p class="text-white text-center text-sm">ยิงหัวใจที่เด้งขึ้นมา!</p><button class="game-btn text-lg px-8 py-3" onclick="startHeartShootGame()">เริ่มเกม!</button></div>';
+}
+
+function startHeartShootGame() {
+  document.getElementById('shootArea').innerHTML = '';
+  document.getElementById('shootWin').classList.add('hidden');
+  heartShootScore = 0;
+  shootTimerVal = 30;
+  shootRunning = true;
+  document.getElementById('heartShootScore').textContent = '0';
+  document.getElementById('shootTimer').textContent = '30';
+  document.getElementById('shootProgress').style.width = '100%';
+
+  // Timer
+  shootInterval = setInterval(() => {
+    shootTimerVal--;
+    document.getElementById('shootTimer').textContent = shootTimerVal;
+    document.getElementById('shootProgress').style.width = (shootTimerVal / 30 * 100) + '%';
+    if (shootTimerVal <= 0) endHeartShootGame(false);
+  }, 1000);
+
+  // Spawn hearts
+  spawnShootHeart();
+  shootSpawn = setInterval(spawnShootHeart, 800);
+}
+
+function spawnShootHeart() {
+  if (!shootRunning) return;
+  const area = document.getElementById('shootArea');
+  const hearts = ['❤️','💖','💗','💓','💕','🩷'];
+  const h = document.createElement('div');
+  h.classList.add('shoot-heart');
+  h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+  h.style.left = (10 + Math.random() * 70) + '%';
+  h.style.bottom = '-60px';
+  const dur = 2.5 + Math.random() * 1.5;
+  h.style.animationDuration = dur + 's';
+  h.addEventListener('click', (e) => {
+    if (!shootRunning) return;
+    e.stopPropagation();
+    h.textContent = '💥';
+    h.style.fontSize = '40px';
+    h.style.opacity = '0';
+    h.style.transform = 'scale(1.5)';
+    h.style.transition = 'all 0.2s';
+    setTimeout(() => h.remove(), 200);
+    heartShootScore++;
+    document.getElementById('heartShootScore').textContent = heartShootScore;
+    if (heartShootScore >= 12) endHeartShootGame(true);
+  });
+  h.addEventListener('animationend', () => h.remove());
+  area.appendChild(h);
+}
+
+function endHeartShootGame(won) {
+  shootRunning = false;
+  clearInterval(shootInterval);
+  clearInterval(shootSpawn);
+  document.getElementById('shootArea').querySelectorAll('.shoot-heart').forEach(h => h.remove());
+  if (won) {
+    document.getElementById('shootWin').classList.remove('hidden');
+  } else {
+    const area = document.getElementById('shootArea');
+    area.innerHTML = `<div class="flex flex-col items-center justify-center gap-4 h-full">
+      <p class="text-white mb-2">⏰ หมดเวลา! ได้ ${heartShootScore} ครั้ง</p>
+      <button class="game-btn px-6 py-2 text-sm" onclick="startHeartShootGame()">ลองอีกครั้ง</button>
+    </div>`;
+  }
+}
+
+// ===================== QUIZ GAME =====================
+const quizData = [
+  {
+    q: "26 มิถุนายน ตรงกับวันอะไรของสัปดาห์ปี 2025?",
+    opts: ["วันพฤหัสบดี","วันพุธ","วันอาทิตย์","วันศุกร์"],
+    ans: 0
+  },
+  {
+    q: "26 มิถุนายน อยู่ในฤดูกาลใดของประเทศไทย?",
+    opts: ["ฤดูหนาว","ฤดูร้อน","ฤดูฝน","ฤดูใบไม้ผลิ"],
+    ans: 2
+  },
+  {
+    q: "ราศีของคนเกิดวันที่ 26 มิถุนายน คือราศีอะไร?",
+    opts: ["ราศีสิงห์","ราศีกรกฎ","ราศีเมถุน","ราศีตุลย์"],
+    ans: 1
+  },
+  {
+    q: "26 มิถุนายน เป็นวันที่เท่าไหร่ของปี 2025?",
+    opts: ["วันที่ 177","วันที่ 165","วันที่ 180","วันที่ 172"],
+    ans: 0
+  },
+  {
+    q: "ดอกไม้ประจำเดือนมิถุนายน คือดอกไม้อะไร?",
+    opts: ["กุหลาบ","ลิลลี่","มะลิ","เดซี่"],
+    ans: 1
+  }
+];
+
+let quizIndex = 0, quizScore = 0, quizAnswered = false;
+
+function initQuiz() {
+  quizIndex = 0; quizScore = 0; quizAnswered = false;
+  document.getElementById('quizScore').textContent = '0';
+  document.getElementById('quizWin').classList.add('hidden');
+  renderQuiz();
+}
+
+function renderQuiz() {
+  if (quizIndex >= quizData.length) {
+    showQuizResult();
+    return;
+  }
+  quizAnswered = false;
+  const q = quizData[quizIndex];
+  document.getElementById('quizCurrent').textContent = quizIndex + 1;
+  document.getElementById('quizProgress').style.width = ((quizIndex + 1) / 5 * 100) + '%';
+  document.getElementById('quizQuestion').textContent = q.q;
+  document.getElementById('quizFeedback').classList.add('hidden');
+  const opts = document.getElementById('quizOptions');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'w-full text-left px-4 py-3 rounded-xl text-white text-sm transition-all';
+    btn.style.background = 'rgba(255,255,255,0.1)';
+    btn.style.border = '1px solid rgba(255,255,255,0.15)';
+    btn.textContent = `${['A','B','C','D'][i]}. ${opt}`;
+    btn.addEventListener('mouseenter', () => { if (!quizAnswered) btn.style.background = 'rgba(255,255,255,0.2)'; });
+    btn.addEventListener('mouseleave', () => { if (!quizAnswered) btn.style.background = 'rgba(255,255,255,0.1)'; });
+    btn.addEventListener('click', () => answerQuiz(i, btn));
+    opts.appendChild(btn);
+  });
+}
+
+function answerQuiz(chosen, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const correct = quizData[quizIndex].ans;
+  const allBtns = document.getElementById('quizOptions').children;
+  const feedback = document.getElementById('quizFeedback');
+  feedback.classList.remove('hidden');
+  if (chosen === correct) {
+    btn.style.background = 'rgba(52, 211, 153, 0.3)';
+    btn.style.border = '1px solid #34d399';
+    feedback.textContent = '✅ ถูกต้อง! เก่งมากเลย~';
+    feedback.style.color = '#34d399';
+    quizScore++;
+    document.getElementById('quizScore').textContent = quizScore;
+  } else {
+    btn.style.background = 'rgba(248, 113, 113, 0.3)';
+    btn.style.border = '1px solid #f87171';
+    allBtns[correct].style.background = 'rgba(52, 211, 153, 0.3)';
+    allBtns[correct].style.border = '1px solid #34d399';
+    feedback.textContent = '❌ เกือบแล้ว! ลองใหม่ได้นะ~';
+    feedback.style.color = '#f87171';
+  }
+  [...allBtns].forEach(b => b.disabled = true);
+  setTimeout(() => {
+    quizIndex++;
+    renderQuiz();
+  }, 1500);
+}
+
+function showQuizResult() {
+  const win = document.getElementById('quizWin');
+  const result = document.getElementById('quizResult');
+  win.classList.remove('hidden');
+  document.getElementById('quizContainer').style.display = 'none';
+  if (quizScore >= 4) result.textContent = `🏆 ยอดเยี่ยม! ได้ ${quizScore}/5 คะแนน!`;
+  else if (quizScore >= 2) result.textContent = `🌟 ดีมาก! ได้ ${quizScore}/5 คะแนน!`;
+  else result.textContent = `💪 พยายามต่อไป! ได้ ${quizScore}/5 คะแนน`;
+}
+
+// ===================== ENVELOPE / WISHES =====================
+const envelopeOpen = { 1: false, 2: false, 3: false };
+function openEnvelope(n) {
+  envelopeOpen[n] = !envelopeOpen[n];
+  const wish = document.getElementById(`wish-${n}`);
+  const arrow = document.getElementById(`env${n}-arrow`);
+  const icon = document.getElementById(`env${n}-icon`);
+  if (envelopeOpen[n]) {
+    wish.classList.add('revealed');
+    if (arrow) arrow.style.transform = 'rotate(180deg)';
+    const icons = ['💌','🎁','💝'];
+    const openIcons = ['📖','🎀','💓'];
+    if (icon) icon.textContent = openIcons[n - 1];
+    spawnConfetti();
+  } else {
+    wish.classList.remove('revealed');
+    if (arrow) arrow.style.transform = 'rotate(0deg)';
+    const openIcons = ['💌','🎁','💝'];
+    if (icon) icon.textContent = openIcons[n - 1];
+  }
+}
+
+// ===================== LOVE GAME =====================
+const heartEmojis = ['❤️','💖','💗','💓','💕','💞','🩷','💝'];
+let loveHearts = [];
+
+function initLoveGame() {
+  loveClickCount = 0;
+  document.getElementById('heartClickCount').textContent = '0';
+  document.getElementById('loveProgress').style.width = '0%';
+  document.getElementById('loveMessage').classList.add('hidden');
+  document.getElementById('loveHint').style.display = 'block';
+
+  const grid = document.getElementById('heartsGrid');
+  grid.innerHTML = '';
+  loveHearts = [];
+
+  for (let i = 0; i < 26; i++) {
+    const h = document.createElement('span');
+    h.className = 'love-heart';
+    h.textContent = heartEmojis[i % heartEmojis.length];
+    h.dataset.clicked = 'false';
+    h.addEventListener('click', () => clickLoveHeart(h, i));
+    grid.appendChild(h);
+    loveHearts.push(h);
+  }
+}
+
+function clickLoveHeart(el, i) {
+  if (el.dataset.clicked === 'true') return;
+  el.dataset.clicked = 'true';
+  el.classList.add('clicked');
+  el.style.opacity = '1';
+  el.style.filter = 'drop-shadow(0 0 8px #ec4899)';
+  el.style.transform = 'scale(1.3)';
+
+  loveClickCount++;
+  document.getElementById('heartClickCount').textContent = loveClickCount;
+  document.getElementById('loveProgress').style.width = (loveClickCount / LOVE_TARGET * 100) + '%';
+
+  if (loveClickCount === LOVE_TARGET) {
+    setTimeout(() => {
+      document.getElementById('loveMessage').classList.remove('hidden');
+      document.getElementById('loveHint').style.display = 'none';
+      spawnConfetti();
+      setTimeout(spawnConfetti, 500);
+      setTimeout(spawnConfetti, 1000);
+    }, 300);
+  }
+}
+
+function resetLoveGame() {
+  initLoveGame();
+}
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+  updateGamesProgress();
+
+  // Trigger initial config render
+  if (window.elementSdk && window.elementSdk.config) {
+    const cfg = window.elementSdk.config;
+    const bfName = cfg.boyfriend_name || defaultConfig.boyfriend_name;
+    const el = document.getElementById('mainTitle');
+    if (el && bfName !== 'ที่รัก') el.textContent = `เพื่อ ${bfName}`;
+  }
+});
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e26411bc74340ac',t:'MTc3NDUyOTE0Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
